@@ -1,0 +1,159 @@
+<div class="menu-list-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Our Menu</h1>
+      <p>Discover our authentic Italian dishes crafted with the finest ingredients</p>
+    </div>
+  </div>
+
+  <div class="menu-content">
+    <!-- Filters Sidebar -->
+    <aside class="filters-sidebar">
+      <div class="filter-section">
+        <h3 class="filter-title"><mat-icon>search</mat-icon> Search</h3>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Search dishes...</mat-label>
+          <input matInput [(ngModel)]="searchTerm" placeholder="Pizza, Pasta...">
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <div class="filter-section">
+        <h3 class="filter-title"><mat-icon>category</mat-icon> Category</h3>
+        <div class="category-list">
+          <button class="category-btn" [class.active]="selectedCategoryId === 0" (click)="selectCategory(0)">
+            <mat-icon>apps</mat-icon> All Items
+          </button>
+          <button class="category-btn" *ngFor="let cat of categories"
+            [class.active]="selectedCategoryId === cat.id" (click)="selectCategory(cat.id)">
+            <mat-icon>{{ cat.icon }}</mat-icon> {{ cat.name }}
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <h3 class="filter-title"><mat-icon>sort</mat-icon> Sort By</h3>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-select [(ngModel)]="sortBy">
+            <mat-option *ngFor="let opt of sortOptions" [value]="opt.value">{{ opt.label }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="filter-section">
+        <h3 class="filter-title"><mat-icon>attach_money</mat-icon> Price Range</h3>
+        <div class="price-range-inputs">
+          <mat-form-field appearance="outline" class="half-width">
+            <mat-label>Min $</mat-label>
+            <input matInput type="number" [(ngModel)]="minPrice" min="0">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="half-width">
+            <mat-label>Max $</mat-label>
+            <input matInput type="number" [(ngModel)]="maxPrice" min="0">
+          </mat-form-field>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <mat-slide-toggle [(ngModel)]="vegetarianOnly" color="primary">
+          <span class="veg-toggle-label">
+            <span class="veg-dot"></span> Vegetarian Only
+          </span>
+        </mat-slide-toggle>
+      </div>
+
+      <button mat-stroked-button (click)="clearFilters()" class="clear-btn">
+        <mat-icon>clear</mat-icon> Clear Filters
+      </button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="menu-main">
+      <div class="results-header">
+        <span class="results-count">
+          Showing
+          <strong>
+            {{ (menuItems | searchFilter:searchTerm | filterByCategory:selectedCategoryId | vegetarianFilter:vegetarianOnly | filterByPrice:minPrice:maxPrice).length }}
+          </strong>
+          dishes
+        </span>
+      </div>
+
+      <!-- Loading State -->
+      <div class="loading-state" *ngIf="isLoading">
+        <mat-spinner diameter="48"></mat-spinner>
+        <p>Loading menu...</p>
+      </div>
+
+      <!-- Menu Grid -->
+      <div class="menu-grid" *ngIf="!isLoading">
+        <mat-card
+          class="menu-card"
+          *ngFor="let item of menuItems | searchFilter:searchTerm | filterByCategory:selectedCategoryId | vegetarianFilter:vegetarianOnly | filterByPrice:minPrice:maxPrice | sortMenuItems:sortBy; trackBy: trackByFn"
+          [appHighlightRecommended]="item.isRecommended"
+          [appHighlightDiscount]="item.isDiscounted"
+          [routerLink]="['/menu', item.id]">
+
+          <div class="card-image-wrapper">
+            <img [src]="item.image" [alt]="item.name" class="card-img" />
+            <div class="card-overlay">
+              <button mat-icon-button class="view-btn" [routerLink]="['/menu', item.id]" (click)="$event.stopPropagation()">
+                <mat-icon>visibility</mat-icon>
+              </button>
+            </div>
+            <div class="card-badges">
+              <span class="badge recommended-badge" *ngIf="item.isRecommended">
+                <mat-icon>star</mat-icon> Pick
+              </span>
+              <span class="badge discount-badge" *ngIf="item.isDiscounted">
+                -{{ item.discountPercent }}%
+              </span>
+            </div>
+            <div class="veg-indicator" *ngIf="item.isVegetarian" matTooltip="Vegetarian">
+              <span class="veg-dot"></span>
+            </div>
+          </div>
+
+          <mat-card-content>
+            <div class="card-header-row">
+              <h3 class="item-name">{{ item.name }}</h3>
+              <div class="rating">
+                <mat-icon>star</mat-icon>{{ item.rating }}
+              </div>
+            </div>
+            <p class="category-tag">{{ item.categoryName }}</p>
+            <p class="item-description">{{ item.description | slice:0:85 }}...</p>
+            <div class="card-meta">
+              <span><mat-icon>schedule</mat-icon> {{ item.prepTime }}</span>
+              <span><mat-icon>local_fire_department</mat-icon> {{ item.calories }} kcal</span>
+            </div>
+            <div class="price-row">
+              <div class="price-group">
+                <span class="price">${{ getEffectivePrice(item) | number:'1.2-2' }}</span>
+                <span class="original-price" *ngIf="item.isDiscounted">${{ item.price | number:'1.2-2' }}</span>
+              </div>
+              <div class="cart-actions">
+                <span class="in-cart-badge" *ngIf="isInCart(item.id)">
+                  <mat-icon>check_circle</mat-icon> {{ getItemQuantity(item.id) }}
+                </span>
+                <button mat-raised-button color="primary" (click)="addToCart(item, $event)" class="add-btn">
+                  <mat-icon>{{ isInCart(item.id) ? 'add' : 'add_shopping_cart' }}</mat-icon>
+                </button>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- No Results -->
+      <div class="empty-state"
+        *ngIf="!isLoading && (menuItems | searchFilter:searchTerm | filterByCategory:selectedCategoryId | vegetarianFilter:vegetarianOnly | filterByPrice:minPrice:maxPrice).length === 0">
+        <mat-icon>search_off</mat-icon>
+        <h3>No dishes found</h3>
+        <p>Try adjusting your filters or search term</p>
+        <button mat-raised-button color="primary" (click)="clearFilters()">Clear Filters</button>
+      </div>
+    </main>
+  </div>
+</div>

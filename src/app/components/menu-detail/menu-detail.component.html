@@ -1,0 +1,146 @@
+<div class="detail-container">
+  <div class="loading-state" *ngIf="isLoading">
+    <mat-spinner diameter="48"></mat-spinner>
+    <p>Loading item details...</p>
+  </div>
+
+  <div class="detail-content" *ngIf="!isLoading && menuItem">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+      <a routerLink="/menu"><mat-icon>restaurant_menu</mat-icon> Menu</a>
+      <mat-icon>chevron_right</mat-icon>
+      <span>{{ menuItem.categoryName }}</span>
+      <mat-icon>chevron_right</mat-icon>
+      <span class="current">{{ menuItem.name }}</span>
+    </nav>
+
+    <div class="detail-grid">
+      <!-- Image Section -->
+      <div class="image-section">
+        <div class="image-wrapper">
+          <img [src]="menuItem.image" [alt]="menuItem.name" />
+          <div class="image-badges">
+            <span class="badge recommended" *ngIf="menuItem.isRecommended">
+              <mat-icon>star</mat-icon> Chef's Recommendation
+            </span>
+            <span class="badge discount" *ngIf="menuItem.isDiscounted">
+              {{ menuItem.discountPercent }}% OFF
+            </span>
+          </div>
+          <div class="veg-badge" *ngIf="menuItem.isVegetarian">
+            <span class="veg-dot"></span>
+            <span>Vegetarian</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info Section -->
+      <div class="info-section">
+        <div class="category-tag">{{ menuItem.categoryName }}</div>
+        <h1 class="item-name">{{ menuItem.name }}</h1>
+
+        <div class="rating-row">
+          <div class="stars">
+            <mat-icon *ngFor="let star of generateStars(menuItem.rating)"
+              [class.full]="star === 1" [class.half]="star === 0.5" [class.empty]="star === 0">
+              {{ star === 1 ? 'star' : (star === 0.5 ? 'star_half' : 'star_border') }}
+            </mat-icon>
+          </div>
+          <span class="rating-value">{{ menuItem.rating }}/5</span>
+        </div>
+
+        <p class="description">{{ menuItem.description }}</p>
+
+        <div class="quick-info">
+          <div class="info-chip">
+            <mat-icon>schedule</mat-icon>
+            <span>{{ menuItem.prepTime }}</span>
+            <small>Prep Time</small>
+          </div>
+          <div class="info-chip">
+            <mat-icon>local_fire_department</mat-icon>
+            <span>{{ menuItem.calories }}</span>
+            <small>Calories</small>
+          </div>
+          <div class="info-chip">
+            <mat-icon>eco</mat-icon>
+            <span>{{ menuItem.isVegetarian ? 'Yes' : 'No' }}</span>
+            <small>Vegetarian</small>
+          </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <!-- Ingredients -->
+        <div class="ingredients-section">
+          <h3><mat-icon>grass</mat-icon> Ingredients</h3>
+          <div class="ingredients-list">
+            <mat-chip *ngFor="let ing of menuItem.ingredients">
+              {{ ing }}
+            </mat-chip>
+          </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <!-- Price & Order -->
+        <div class="order-section">
+          <div class="price-display">
+            <span class="price-label">Price</span>
+            <div class="price-values">
+              <span class="current-price">${{ getEffectivePrice() | number:'1.2-2' }}</span>
+              <span class="original-price" *ngIf="menuItem.isDiscounted">
+                ${{ menuItem.price | number:'1.2-2' }}
+                <span class="savings">Save ${{ (menuItem.price - getEffectivePrice()) | number:'1.2-2' }}</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="quantity-section">
+            <label class="qty-label">Quantity</label>
+            <div class="qty-controls">
+              <button mat-icon-button (click)="decrementQuantity()" [disabled]="quantity <= 1">
+                <mat-icon>remove</mat-icon>
+              </button>
+              <span class="qty-value">{{ quantity }}</span>
+              <button mat-icon-button (click)="incrementQuantity()">
+                <mat-icon>add</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="special-instructions">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Special Instructions (optional)</mat-label>
+              <textarea matInput [(ngModel)]="specialInstructions" rows="2"
+                placeholder="e.g., no onions, extra sauce..."></textarea>
+              <mat-icon matSuffix>edit_note</mat-icon>
+            </mat-form-field>
+          </div>
+
+          <div class="order-total">
+            <span>Total: <strong>${{ (getEffectivePrice() * quantity) | number:'1.2-2' }}</strong></span>
+          </div>
+
+          <div class="action-buttons">
+            <button mat-raised-button color="primary" (click)="addToCart()" class="add-to-cart-btn">
+              <mat-icon>add_shopping_cart</mat-icon>
+              {{ isInCart() ? 'Add More to Cart' : 'Add to Cart' }}
+            </button>
+            <a mat-raised-button routerLink="/cart" class="view-cart-btn" *ngIf="isInCart()">
+              <mat-icon>shopping_cart</mat-icon>
+              View Cart
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back Button -->
+    <div class="back-section">
+      <a mat-stroked-button routerLink="/menu">
+        <mat-icon>arrow_back</mat-icon> Back to Menu
+      </a>
+    </div>
+  </div>
+</div>

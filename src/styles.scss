@@ -1,0 +1,94 @@
+/* You can add global styles to this file, and also import other style files */
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+  background: #f5f5f5;
+  color: #333;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #aaa;
+}
+
+/* Angular Material Overrides */
+.mat-mdc-card {
+  border-radius: 16px !important;
+}
+
+.mat-mdc-raised-button {
+  border-radius: 8px !important;
+}
+
+.mat-mdc-outlined-button {
+  border-radius: 8px !important;
+}
+
+/* Snackbar styles */
+.snack-success .mdc-snackbar__surface {
+  background-color: #4caf50 !important;
+}
+
+.snack-error .mdc-snackbar__surface {
+  background-color: #f44336 !important;
+}
+
+.snack-info .mdc-snackbar__surface {
+  background-color: #2196f3 !important;
+}
+
+.snack-warning .mdc-snackbar__surface {
+  background-color: #ff9800 !important;
+}
+
+.mdc-snackbar__label {
+  color: white !important;
+}
+
+/* Mat chips global */
+.mat-mdc-chip-set .mat-mdc-chip {
+  background-color: #f0f0f0 !important;
+  color: #555 !important;
+}
+
+/* Stepper */
+.mat-stepper-vertical .mat-vertical-content-container {
+  margin-left: 28px !important;
+}
+
+/* Progress bar */
+.mat-mdc-progress-bar .mdc-linear-progress__bar-inner {
+  border-color: #ff6b35 !important;
+}
+
+/* Global link style */
+a {
+  text-decoration: none;
+}
+
+/* Utility */
+.text-primary { color: #ff6b35; }
+.text-muted { color: #888; }
+
+/* Material icon sizes */
+.mat-icon.size-sm { font-size: 16px; width: 16px; height: 16px; }
+.mat-icon.size-md { font-size: 24px; width: 24px; height: 24px; }
+.mat-icon.size-lg { font-size: 36px; width: 36px; height: 36px; }

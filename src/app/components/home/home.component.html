@@ -1,0 +1,139 @@
+<div class="home-container">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <mat-icon>star</mat-icon>
+        <span>Award Winning Restaurant</span>
+      </div>
+      <h1 class="hero-title">Experience the Art of<br><span class="highlight">Italian Cuisine</span></h1>
+      <p class="hero-subtitle">
+        Crafted with passion, served with love. Discover our authentic Italian dishes
+        made from the finest ingredients, delivered fresh to your table.
+      </p>
+      <div class="hero-actions">
+        <a mat-raised-button color="primary" routerLink="/menu" class="cta-btn primary-cta">
+          <mat-icon>restaurant_menu</mat-icon>
+          Explore Menu
+        </a>
+        <a mat-stroked-button routerLink="/cart" class="cta-btn secondary-cta">
+          <mat-icon>shopping_cart</mat-icon>
+          View Cart
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-number">500+</span>
+          <span class="stat-label">Happy Customers</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-number">50+</span>
+          <span class="stat-label">Menu Items</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-number">4.9★</span>
+          <span class="stat-label">Average Rating</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-image">
+      <div class="hero-img-wrapper">
+        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=500&fit=crop" alt="Restaurant" />
+        <div class="floating-badge badge-1">
+          <mat-icon>local_offer</mat-icon>
+          <span>20% OFF Today</span>
+        </div>
+        <div class="floating-badge badge-2">
+          <mat-icon>delivery_dining</mat-icon>
+          <span>Free Delivery</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features">
+    <div class="section-header">
+      <h2>Why Choose Us?</h2>
+      <p>We deliver more than just food — we deliver an experience</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card" *ngFor="let feature of features">
+        <div class="feature-icon">
+          <mat-icon>{{ feature.icon }}</mat-icon>
+        </div>
+        <h3>{{ feature.title }}</h3>
+        <p>{{ feature.desc }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recommended Items -->
+  <section class="recommended">
+    <div class="section-header">
+      <h2>Chef's Recommendations</h2>
+      <p>Handpicked by our head chef for an unforgettable experience</p>
+    </div>
+    <div class="menu-cards-grid">
+      <mat-card class="menu-card" *ngFor="let item of (recommendedItems$ | async)?.slice(0, 4)">
+        <div class="card-image-wrapper">
+          <img mat-card-image [src]="item.image" [alt]="item.name" />
+          <div class="card-badges">
+            <span class="badge recommended-badge">
+              <mat-icon>star</mat-icon> Chef's Pick
+            </span>
+            <span class="badge discount-badge" *ngIf="item.isDiscounted">
+              -{{ item.discountPercent }}%
+            </span>
+          </div>
+          <div class="veg-indicator" *ngIf="item.isVegetarian">
+            <span class="veg-dot"></span>
+          </div>
+        </div>
+        <mat-card-content>
+          <div class="card-header-row">
+            <h3 class="item-name">{{ item.name }}</h3>
+            <div class="rating">
+              <mat-icon>star</mat-icon>
+              <span>{{ item.rating }}</span>
+            </div>
+          </div>
+          <p class="category-tag">{{ item.categoryName }}</p>
+          <p class="item-description">{{ item.description | slice:0:90 }}...</p>
+          <div class="card-meta">
+            <span class="prep-time"><mat-icon>schedule</mat-icon> {{ item.prepTime }}</span>
+            <span class="calories"><mat-icon>local_fire_department</mat-icon> {{ item.calories }} kcal</span>
+          </div>
+          <div class="price-row">
+            <div class="price-group">
+              <span class="price">${{ getEffectivePrice(item) | number:'1.2-2' }}</span>
+              <span class="original-price" *ngIf="item.isDiscounted">${{ item.price | number:'1.2-2' }}</span>
+            </div>
+            <button mat-raised-button color="primary" (click)="addToCart(item)" class="add-btn">
+              <mat-icon>add_shopping_cart</mat-icon>
+              Add
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+    <div class="view-all-wrapper">
+      <a mat-raised-button color="accent" routerLink="/menu" class="view-all-btn">
+        View Full Menu <mat-icon>arrow_forward</mat-icon>
+      </a>
+    </div>
+  </section>
+
+  <!-- CTA Banner -->
+  <section class="cta-banner">
+    <div class="cta-content">
+      <h2>Free Delivery on Orders Over $50!</h2>
+      <p>Order now and enjoy our delicious food delivered to your doorstep</p>
+      <a mat-raised-button routerLink="/menu" class="cta-order-btn">
+        Order Now <mat-icon>arrow_forward</mat-icon>
+      </a>
+    </div>
+  </section>
+</div>

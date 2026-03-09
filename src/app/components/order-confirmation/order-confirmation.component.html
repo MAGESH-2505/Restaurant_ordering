@@ -1,0 +1,128 @@
+<div class="confirmation-container">
+  <ng-container *ngIf="(currentOrder$ | async) as order; else noOrder">
+    <!-- Success Header -->
+    <div class="success-header">
+      <div class="success-icon">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <h1>Order Placed Successfully!</h1>
+      <p>Thank you, <strong>{{ order.customer.firstName }}</strong>! Your order has been confirmed.</p>
+      <div class="order-id-badge">Order ID: <strong>{{ order.id }}</strong></div>
+    </div>
+
+    <div class="confirmation-content">
+      <!-- Order Tracking -->
+      <mat-card class="tracking-card">
+        <mat-card-header>
+          <mat-card-title><mat-icon>local_shipping</mat-icon> Order Tracking</mat-card-title>
+          <mat-card-subtitle>Estimated Delivery: {{ order.estimatedDelivery }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="tracking-steps">
+            <div class="tracking-step" *ngFor="let step of orderSteps; let i = index"
+              [class.active]="i < getActiveStep(order)"
+              [class.current]="i === getActiveStep(order) - 1">
+              <div class="step-icon-wrapper">
+                <mat-icon>{{ step.icon }}</mat-icon>
+              </div>
+              <span class="step-label">{{ step.label }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <div class="details-grid">
+        <!-- Order Items -->
+        <mat-card class="items-card">
+          <mat-card-header>
+            <mat-card-title><mat-icon>receipt</mat-icon> Order Details</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="order-item" *ngFor="let item of order.items">
+              <img [src]="item.menuItem.image" [alt]="item.menuItem.name" />
+              <div class="item-info">
+                <span class="name">{{ item.menuItem.name }}</span>
+                <span class="qty">x{{ item.quantity }}</span>
+                <span class="price">${{ item.totalPrice | number:'1.2-2' }}</span>
+              </div>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="price-breakdown">
+              <div class="price-row"><span>Subtotal</span><span>${{ order.subtotal | number:'1.2-2' }}</span></div>
+              <div class="price-row"><span>Tax</span><span>${{ order.tax | number:'1.2-2' }}</span></div>
+              <div class="price-row">
+                <span>Delivery</span>
+                <span [class.free]="order.deliveryFee === 0">
+                  {{ order.deliveryFee === 0 ? 'FREE' : '$' + (order.deliveryFee | number:'1.2-2') }}
+                </span>
+              </div>
+              <div class="price-row total"><span>Total</span><span>${{ order.total | number:'1.2-2' }}</span></div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Customer & Payment Info -->
+        <div class="side-cards">
+          <mat-card class="customer-card">
+            <mat-card-header>
+              <mat-card-title><mat-icon>person</mat-icon> Delivery To</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="info-row"><mat-icon>person</mat-icon><span>{{ order.customer.fullName }}</span></div>
+              <div class="info-row"><mat-icon>email</mat-icon><span>{{ order.customer.email }}</span></div>
+              <div class="info-row"><mat-icon>phone</mat-icon><span>{{ order.customer.phone }}</span></div>
+              <div class="info-row">
+                <mat-icon>location_on</mat-icon>
+                <span>{{ order.customer.address.street }}, {{ order.customer.address.city }},
+                  {{ order.customer.address.state }} {{ order.customer.address.zipCode }}</span>
+              </div>
+            </mat-card-content>
+          </mat-card>
+
+          <mat-card class="payment-card">
+            <mat-card-header>
+              <mat-card-title><mat-icon>payment</mat-icon> Payment</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="info-row"><mat-icon>credit_card</mat-icon><span>{{ order.paymentMethod }}</span></div>
+              <div class="info-row"><mat-icon>schedule</mat-icon><span>{{ order.orderDate | date:'medium' }}</span></div>
+              <div class="status-badge">
+                <mat-icon>check_circle</mat-icon>
+                <span>{{ order.status }}</span>
+              </div>
+            </mat-card-content>
+          </mat-card>
+
+          <div class="special-notes" *ngIf="order.specialNotes">
+            <mat-icon>edit_note</mat-icon>
+            <div>
+              <strong>Special Notes:</strong>
+              <p>{{ order.specialNotes }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <a mat-raised-button color="primary" routerLink="/menu" class="order-more-btn">
+          <mat-icon>restaurant_menu</mat-icon> Order More
+        </a>
+        <a mat-stroked-button routerLink="/home" class="home-btn">
+          <mat-icon>home</mat-icon> Back to Home
+        </a>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-template #noOrder>
+    <div class="no-order">
+      <mat-icon>receipt_long</mat-icon>
+      <h2>No order found</h2>
+      <p>Please place an order first.</p>
+      <a mat-raised-button color="primary" routerLink="/menu">Go to Menu</a>
+    </div>
+  </ng-template>
+</div>

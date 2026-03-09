@@ -1,0 +1,24 @@
+<mat-toolbar class="navbar">
+  <div class="navbar-brand">
+    <mat-icon class="brand-icon">restaurant</mat-icon>
+    <span class="brand-name" routerLink="/home" style="cursor:pointer">La Bella Cucina</span>
+  </div>
+
+  <span class="spacer"></span>
+
+  <nav class="nav-links">
+    <a mat-button routerLink="/home" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact:true}">
+      <mat-icon>home</mat-icon> Home
+    </a>
+    <a mat-button routerLink="/menu" routerLinkActive="active-link">
+      <mat-icon>restaurant_menu</mat-icon> Menu
+    </a>
+    <a mat-button routerLink="/cart" routerLinkActive="active-link">
+      <mat-icon [matBadge]="(cartCount$ | async) || 0" matBadgeColor="warn"
+        [matBadgeHidden]="(cartCount$ | async) === 0">
+        shopping_cart
+      </mat-icon>
+      Cart
+    </a>
+  </nav>
+</mat-toolbar>
